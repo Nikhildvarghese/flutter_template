@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_template/core/bloc/network_status/network_status_bloc.dart';
 import 'package:flutter_template/core/theme/app_theme.dart';
 import 'package:flutter_template/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:flutter_template/features/auth/presentation/pages/home_page.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_template/features/auth/presentation/pages/login_page.dar
 import 'package:flutter_template/features/products/presentation/bloc/product_bloc.dart';
 import 'package:flutter_template/features/theme/presentation/cubit/theme_cubit.dart';
 import 'package:flutter_template/injection_container.dart' as di;
+import 'package:flutter_template/network_status_banner.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +35,9 @@ class MyApp extends StatelessWidget {
             create: (context) => di.sl<ProductBloc>(),
           ),
           BlocProvider(create: (_) => di.sl<ThemeCubit>()),
+          BlocProvider(
+            create: (_) => di.sl<NetworkStatusBloc>(),
+          ),
         ],
         child:
             BlocBuilder<ThemeCubit, ThemeMode>(builder: (context, themeMode) {
@@ -42,7 +47,7 @@ class MyApp extends StatelessWidget {
             darkTheme: AppTheme.darkTheme,
             themeMode: themeMode,
             debugShowCheckedModeBanner: false,
-            home: BlocBuilder<AuthBloc, AuthState>(
+            home: NetworkStatusListener(child: BlocBuilder<AuthBloc, AuthState>(
               builder: (context, state) {
                 if (state is Authenticated) {
                   return const HomePage();
@@ -50,7 +55,7 @@ class MyApp extends StatelessWidget {
                   return const LoginPage();
                 }
               },
-            ),
+            )),
           );
         }));
   }

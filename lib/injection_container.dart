@@ -1,4 +1,6 @@
+import 'package:flutter_template/core/bloc/network_status/network_status_bloc.dart';
 import 'package:flutter_template/core/network/network_info.dart';
+import 'package:flutter_template/core/network/network_status_service.dart';
 import 'package:flutter_template/core/storage/local_storage.dart';
 import 'package:flutter_template/core/storage/secure_storage.dart';
 import 'package:flutter_template/features/auth/data/datasources/auth_local_data_source.dart';
@@ -22,6 +24,7 @@ import 'package:flutter_template/features/theme/domain/usecases/get_theme_usecas
 import 'package:flutter_template/features/theme/domain/usecases/set_theme_usecase.dart';
 import 'package:flutter_template/features/theme/presentation/cubit/theme_cubit.dart';
 import 'package:get_it/get_it.dart';
+import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/network/network_client.dart';
 
@@ -41,6 +44,13 @@ Future<void> init() async {
     () => AuthLocalDataSourceImpl(sl()),
   );
 
+// Network status service
+  sl.registerLazySingleton(
+    () => NetworkStatusService(
+      connectivity: Connectivity(),
+      checker: InternetConnectionChecker.createInstance(),
+    ),
+  );
   // 4. Register other data sources
   sl.registerLazySingleton<AuthRemoteDataSource>(
     () => AuthRemoteDataSourceImpl(sl()),
@@ -90,6 +100,9 @@ Future<void> init() async {
         getThemeUseCase: sl(),
         setThemeUseCase: sl(),
       ));
+
+  // Network status bloc
+  sl.registerFactory(() => NetworkStatusBloc(sl()));
 
   // 8. Register external packages
   final sharedPreferences = await SharedPreferences.getInstance();
