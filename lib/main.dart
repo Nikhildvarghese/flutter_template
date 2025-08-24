@@ -5,15 +5,33 @@ import 'package:flutter_template/core/theme/app_theme.dart';
 import 'package:flutter_template/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:flutter_template/features/auth/presentation/pages/home_page.dart';
 import 'package:flutter_template/features/auth/presentation/pages/login_page.dart';
+import 'package:flutter_template/features/products/data/models/product_model.dart';
+import 'package:flutter_template/features/products/domain/entities/product_entity.dart';
 import 'package:flutter_template/features/products/presentation/bloc/product_bloc.dart';
 import 'package:flutter_template/features/theme/presentation/cubit/theme_cubit.dart';
 import 'package:flutter_template/injection_container.dart' as di;
+import 'package:hive/hive.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'core/offline/offline_initializer.dart';
 import 'package:flutter_template/network_status_banner.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    await di.init();
+    // ✅ Initialize Hive
+    await Hive.initFlutter();
+
+    // ✅ Register Hive adapters
+    Hive.registerAdapter(ProductModelAdapter());
+    Hive.registerAdapter(ProductCategoryAdapter());
+
+    // ✅ Open product box
+    final productBox = await Hive.openBox<ProductModel>('products');
+
+    // ✅ Pass the box to DI init
+
+    await di.init(productBox);
+    await OfflineInitializer.init();
     runApp(const MyApp());
   } catch (e) {
     print('Initialization failed: $e');

@@ -13,7 +13,9 @@ import 'package:flutter_template/features/auth/domain/usecases/logout_usecase.da
 import 'package:flutter_template/features/auth/domain/usecases/register_usecase.dart';
 import 'package:flutter_template/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter_template/features/products/data/datasources/product_local_data_source.dart';
 import 'package:flutter_template/features/products/data/datasources/product_remote_data_source.dart';
+import 'package:flutter_template/features/products/data/models/product_model.dart';
 import 'package:flutter_template/features/products/data/repositories/product_repository_impl.dart';
 import 'package:flutter_template/features/products/domain/repositories/product_repository.dart';
 import 'package:flutter_template/features/products/domain/usecases/get_products_usecase.dart';
@@ -24,13 +26,14 @@ import 'package:flutter_template/features/theme/domain/usecases/get_theme_usecas
 import 'package:flutter_template/features/theme/domain/usecases/set_theme_usecase.dart';
 import 'package:flutter_template/features/theme/presentation/cubit/theme_cubit.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hive/hive.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/network/network_client.dart';
 
 final sl = GetIt.instance;
 
-Future<void> init() async {
+Future<void> init(Box<ProductModel> productBox) async {
   // 1. First register the LocalStorage implementation
   sl.registerLazySingleton<LocalStorage>(() => SecureStorage());
 
@@ -42,6 +45,10 @@ Future<void> init() async {
   // 3. Register data sources that depend on LocalStorage
   sl.registerLazySingleton<AuthLocalDataSource>(
     () => AuthLocalDataSourceImpl(sl()),
+  );
+  // Product Local Data Source
+  sl.registerLazySingleton<ProductLocalDataSource>(
+    () => ProductLocalDataSourceImpl(productBox),
   );
 
 // Network status service
@@ -70,6 +77,7 @@ Future<void> init() async {
   sl.registerLazySingleton<ProductRepository>(
     () => ProductRepositoryImpl(
       remoteDataSource: sl(),
+      localDataSource: sl(),
       networkInfo: sl(),
     ),
   );
